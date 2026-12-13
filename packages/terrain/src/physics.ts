@@ -1,1 +1,1 @@
-export { default as TerrainCollider } from "./TerrainCollider";
+export { default as TerrainCollider } from "./TerrainCollider.js";

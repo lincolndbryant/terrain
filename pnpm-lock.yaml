@@ -118,9 +118,6 @@ importers:
 
   packages/terrain:
     devDependencies:
-      '@react-three/drei':
-        specifier: ^10.7.7
-        version: 10.7.9(@react-three/fiber@9.8.1(@types/react@18.3.31)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(three@0.184.0))(@types/react@18.3.31)(@types/three@0.184.1)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(three@0.184.0)
       '@react-three/fiber':
         specifier: ^9.6.1
         version: 9.8.1(@types/react@18.3.31)(react-dom@19.3.0(react@19.3.0))(react@19.3.0)(three@0.184.0)
@@ -139,9 +136,6 @@ importers:
       three:
         specifier: ^0.184.0
         version: 0.184.0
-      three-stdlib:
-        specifier: ^2.36.1
-        version: 2.36.1(three@0.184.0)
       typescript:
         specifier: ^6.0.3
         version: 6.0.3

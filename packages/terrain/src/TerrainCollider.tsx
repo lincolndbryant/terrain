@@ -1,14 +1,14 @@
 import { useState, useRef } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { RigidBody, TrimeshCollider } from "@react-three/rapier";
-import { HeightOverride, OnTileCenter } from "./types";
+import { HeightOverride, OnTileCenter } from "./types.js";
 import {
   TERRAIN_TILE_SIZE,
   TERRAIN_SEGMENTS,
   TERRAIN_REGEN_DISTANCE,
   TERRAIN_SNAP_GRID,
-} from "./constants";
-import { sampleTerrainHeight } from "./terrainHeight";
+} from "./constants.js";
+import { sampleTerrainHeight } from "./terrainHeight.js";
 
 const N = TERRAIN_SEGMENTS + 1;
 const HALF = TERRAIN_TILE_SIZE / 2;

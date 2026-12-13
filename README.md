@@ -21,3 +21,11 @@ pnpm run dev:playground   # http://localhost:7777
 pnpm run dev:golf         # http://localhost:7778
 pnpm run build            # build both apps
 ```
+
+## Publishing
+
+Publish with pnpm, not npm: pnpm points the package at the compiled `dist/` files, while the apps here use the source.
+
+```bash
+pnpm --filter @ourizon/terrain publish
+```

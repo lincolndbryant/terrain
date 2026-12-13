@@ -7,7 +7,8 @@
     "dev:golf": "pnpm --filter @ourizon/gizmo-golf dev",
     "build": "pnpm -r --filter \"./apps/*\" build",
     "prettier:write": "prettier --write",
-    "prepare": "husky"
+    "prepare": "husky",
+    "build:lib": "pnpm --filter @ourizon/terrain build"
   },
   "lint-staged": {
     "**/*.{ts,tsx,js,jsx}": "prettier --write"

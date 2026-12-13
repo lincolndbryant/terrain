@@ -4,16 +4,16 @@ export type {
   HeightOverride,
   QuadColorOverride,
   OnTileCenter,
-} from "./types";
-export * from "./constants";
-export { perlin, fractalNoise } from "./noise";
-export { sampleBaseHeight, sampleTerrainHeight } from "./terrainHeight";
+} from "./types.js";
+export * from "./constants.js";
+export { perlin, fractalNoise } from "./noise.js";
+export { sampleBaseHeight, sampleTerrainHeight } from "./terrainHeight.js";
 export {
   earthStrategy,
   marsStrategy,
   oceanFloorStrategy,
   ALL_STRATEGIES,
-} from "./TerrainStrategy";
-export type { TerrainStrategy } from "./TerrainStrategy";
-export { default as Terrain } from "./Terrain";
-export { default as KeyboardMovement } from "./KeyboardMovement";
+} from "./TerrainStrategy.js";
+export type { TerrainStrategy } from "./TerrainStrategy.js";
+export { default as Terrain } from "./Terrain.js";
+export { default as KeyboardMovement } from "./KeyboardMovement.js";
