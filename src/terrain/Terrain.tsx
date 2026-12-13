@@ -1,5 +1,5 @@
 import { useMemo, useRef, useEffect } from "react";
-import { RGB } from "../types";
+import { RGB } from "../types.js";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
 import {
@@ -7,17 +7,17 @@ import {
   TERRAIN_SEGMENTS,
   TERRAIN_REGEN_DISTANCE,
   TERRAIN_SNAP_GRID,
-} from "../constants";
-import { sampleTerrainHeight } from "./terrainHeight";
-import { getPadAtPoint } from "../buildings/buildingPads";
+} from "../constants.js";
+import { sampleTerrainHeight } from "./terrainHeight.js";
+import { getPadAtPoint } from "../buildings/buildingPads.js";
 import {
   findHoles,
   getHoleAtPoint,
   HoleData,
   HOLE_COLLAR_RADIUS,
   HOLE_DEPTH,
-} from "../objects/holeLocations";
-import { TerrainStrategy } from "./TerrainStrategy";
+} from "../objects/holeLocations.js";
+import { earthStrategy, type TerrainStrategy } from "./TerrainStrategy.js";
 
 let _v = 0;
 if (import.meta.hot) {
@@ -75,6 +75,7 @@ const populateTerrainBuffers = (
   centerZ: number,
   strategy: TerrainStrategy,
   holes: HoleData[],
+  pads: boolean,
 ): void => {
   const quadSize = TERRAIN_TILE_SIZE / TERRAIN_SEGMENTS;
   const originX = centerX - TERRAIN_TILE_SIZE / 2;
@@ -96,10 +97,10 @@ const populateTerrainBuffers = (
       let h11 = sampleTerrainHeight(x1, z1);
 
       // Building pad overrides
-      const p00 = getPadAtPoint(x0, z0);
-      const p10 = getPadAtPoint(x1, z0);
-      const p01 = getPadAtPoint(x0, z1);
-      const p11 = getPadAtPoint(x1, z1);
+      const p00 = pads ? getPadAtPoint(x0, z0) : null;
+      const p10 = pads ? getPadAtPoint(x1, z0) : null;
+      const p01 = pads ? getPadAtPoint(x0, z1) : null;
+      const p11 = pads ? getPadAtPoint(x1, z1) : null;
       if (p00) {
         h00 = p00.height;
       }
@@ -121,7 +122,7 @@ const populateTerrainBuffers = (
 
       const midX = (x0 + x1) / 2;
       const midZ = (z0 + z1) / 2;
-      const padAtCenter = getPadAtPoint(midX, midZ);
+      const padAtCenter = pads ? getPadAtPoint(midX, midZ) : null;
       const holeAtCenter = getHoleAtPoint(midX, midZ, holes);
       const collarAtCenter =
         !holeAtCenter && getHoleAtPoint(midX, midZ, holes, HOLE_COLLAR_RADIUS);
@@ -169,10 +170,18 @@ const populateTerrainBuffers = (
 };
 
 type TerrainProps = {
-  strategy: TerrainStrategy;
+  strategy?: TerrainStrategy;
+  /** Flatten the ground where buildings stand. */
+  pads?: boolean;
+  /** Sink golf holes into low ground. */
+  holes?: boolean;
 };
 
-const Terrain = ({ strategy }: TerrainProps) => {
+const Terrain = ({
+  strategy = earthStrategy,
+  pads = false,
+  holes = false,
+}: TerrainProps) => {
   const { camera } = useThree();
   const center = useRef(new THREE.Vector2(0, 0));
   const strategyRef = useRef(strategy);
@@ -183,7 +192,7 @@ const Terrain = ({ strategy }: TerrainProps) => {
     const g = new THREE.BufferGeometry();
     const positions = new Float32Array(VERT_COUNT * 3);
     const colors = new Float32Array(VERT_COUNT * 3);
-    holesRef.current = findHoles(0, 0);
+    holesRef.current = holes ? findHoles(0, 0) : [];
     populateTerrainBuffers(
       positions,
       colors,
@@ -191,6 +200,7 @@ const Terrain = ({ strategy }: TerrainProps) => {
       0,
       strategyRef.current,
       holesRef.current,
+      pads,
     );
     g.setAttribute("position", new THREE.BufferAttribute(positions, 3));
     g.setAttribute("color", new THREE.BufferAttribute(colors, 3));
@@ -210,11 +220,14 @@ const Terrain = ({ strategy }: TerrainProps) => {
     [],
   );
 
-  // When strategy changes, repopulate colors — positions are unchanged.
+  // Repopulate when the strategy or the ground features change.
   useEffect(() => {
     strategyRef.current = strategy;
     mat.roughness = strategy.roughness;
     mat.metalness = strategy.metalness;
+    holesRef.current = holes
+      ? findHoles(center.current.x, center.current.y)
+      : [];
     const positions = geo.attributes.position.array as Float32Array;
     const colors = geo.attributes.color.array as Float32Array;
     populateTerrainBuffers(
@@ -224,9 +237,12 @@ const Terrain = ({ strategy }: TerrainProps) => {
       center.current.y,
       strategy,
       holesRef.current,
+      pads,
     );
+    geo.attributes.position.needsUpdate = true;
     geo.attributes.color.needsUpdate = true;
-  }, [strategy, geo, mat]);
+    geo.computeVertexNormals();
+  }, [strategy, pads, holes, geo, mat]);
 
   useFrame(() => {
     // HMR: force repopulate when module updates
@@ -248,7 +264,7 @@ const Terrain = ({ strategy }: TerrainProps) => {
     const snappedZ = Math.round(cz / TERRAIN_SNAP_GRID) * TERRAIN_SNAP_GRID;
     center.current.set(snappedX, snappedZ);
 
-    holesRef.current = findHoles(snappedX, snappedZ);
+    holesRef.current = holes ? findHoles(snappedX, snappedZ) : [];
 
     const positions = geo.attributes.position.array as Float32Array;
     const colors = geo.attributes.color.array as Float32Array;
@@ -259,6 +275,7 @@ const Terrain = ({ strategy }: TerrainProps) => {
       snappedZ,
       strategyRef.current,
       holesRef.current,
+      pads,
     );
     geo.attributes.position.needsUpdate = true;
     geo.attributes.color.needsUpdate = true;

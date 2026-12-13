@@ -1,5 +1,8 @@
-import { sampleTerrainHeight } from "../terrain/terrainHeight";
-import { BUILDING_PAD_CELL_SIZE, BUILDING_PAD_PROBABILITY } from "../constants";
+import { sampleTerrainHeight } from "../terrain/terrainHeight.js";
+import {
+  BUILDING_PAD_CELL_SIZE,
+  BUILDING_PAD_PROBABILITY,
+} from "../constants.js";
 
 export type PadFloor = {
   cx: number;

@@ -1,5 +1,5 @@
-import { sampleTerrainHeight } from "../terrain/terrainHeight";
-import { TERRAIN_TILE_SIZE } from "../constants";
+import { sampleTerrainHeight } from "../terrain/terrainHeight.js";
+import { TERRAIN_TILE_SIZE } from "../constants.js";
 
 export const HOLE_STEP = 40;
 export const HOLE_RADIUS = 5;

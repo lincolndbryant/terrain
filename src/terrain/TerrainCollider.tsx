@@ -1,19 +1,20 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useMemo } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import { RigidBody, TrimeshCollider } from "@react-three/rapier";
-import { sampleGroundHeight } from "../buildings/buildingPads";
+import { sampleGroundHeight } from "../buildings/buildingPads.js";
+import { sampleTerrainHeight } from "./terrainHeight.js";
 import {
   TERRAIN_TILE_SIZE,
   TERRAIN_SEGMENTS,
   TERRAIN_REGEN_DISTANCE,
   TERRAIN_SNAP_GRID,
-} from "../constants";
+} from "../constants.js";
 import {
   findHoles,
   getHoleAtPoint,
   HoleData,
   HOLE_DEPTH,
-} from "../objects/holeLocations";
+} from "../objects/holeLocations.js";
 
 // Uses a TrimeshCollider built from the EXACT same vertex grid and TL-BR diagonal
 // split as the visual terrain, eliminating any physics/visual surface mismatch.
@@ -29,14 +30,16 @@ const buildTrimesh = (
   cx: number,
   cz: number,
   holes: HoleData[],
+  pads: boolean,
 ): TrimeshData => {
+  const sampleHeight = pads ? sampleGroundHeight : sampleTerrainHeight;
   const vertices = new Float32Array(N * N * 3);
   for (let zi = 0; zi < N; zi++) {
     for (let xi = 0; xi < N; xi++) {
       const worldX = cx - HALF + xi * STEP;
       const worldZ = cz - HALF + zi * STEP;
       const base = (xi + zi * N) * 3;
-      let y = sampleGroundHeight(worldX, worldZ);
+      let y = sampleHeight(worldX, worldZ);
       const hole = getHoleAtPoint(worldX, worldZ, holes);
       if (hole) {
         y = hole.cy - HOLE_DEPTH;
@@ -68,46 +71,50 @@ const buildTrimesh = (
   return { vertices, indices };
 };
 
-type TileState = { cx: number; cz: number; mesh: TrimeshData; key: number };
+type TileCenter = { cx: number; cz: number };
 
-const TerrainCollider = () => {
+type TerrainColliderProps = {
+  /** Must match the `pads` prop of the Terrain it sits under. */
+  pads?: boolean;
+  /** Must match the `holes` prop of the Terrain it sits under. */
+  holes?: boolean;
+};
+
+const TerrainCollider = ({
+  pads = false,
+  holes = false,
+}: TerrainColliderProps) => {
   const { camera } = useThree();
-  const [tile, setTile] = useState<TileState>(() => {
-    const holes = findHoles(0, 0);
-    return { cx: 0, cz: 0, mesh: buildTrimesh(0, 0, holes), key: 0 };
-  });
-  const tileRef = useRef(tile);
+  const [center, setCenter] = useState<TileCenter>({ cx: 0, cz: 0 });
+  const centerRef = useRef(center);
+  const { cx, cz } = center;
+  const mesh = useMemo(
+    () => buildTrimesh(cx, cz, holes ? findHoles(cx, cz) : [], pads),
+    [cx, cz, pads, holes],
+  );
 
   useFrame(() => {
-    const t = tileRef.current;
-    const dx = camera.position.x - t.cx;
-    const dz = camera.position.z - t.cz;
+    const dx = camera.position.x - centerRef.current.cx;
+    const dz = camera.position.z - centerRef.current.cz;
     if (dx * dx + dz * dz < TERRAIN_REGEN_DISTANCE * TERRAIN_REGEN_DISTANCE) {
       return;
     }
-    const cx =
-      Math.round(camera.position.x / TERRAIN_SNAP_GRID) * TERRAIN_SNAP_GRID;
-    const cz =
-      Math.round(camera.position.z / TERRAIN_SNAP_GRID) * TERRAIN_SNAP_GRID;
-    const holes = findHoles(cx, cz);
-    const next: TileState = {
-      cx,
-      cz,
-      mesh: buildTrimesh(cx, cz, holes),
-      key: t.key + 1,
+    const next: TileCenter = {
+      cx: Math.round(camera.position.x / TERRAIN_SNAP_GRID) * TERRAIN_SNAP_GRID,
+      cz: Math.round(camera.position.z / TERRAIN_SNAP_GRID) * TERRAIN_SNAP_GRID,
     };
-    tileRef.current = next;
-    setTile(next);
+    centerRef.current = next;
+    setCenter(next);
   });
 
   return (
     <RigidBody
-      key={tile.key}
+      key={`${cx}:${cz}:${pads}:${holes}`}
       type="fixed"
-      position={[tile.cx, 0, tile.cz]}
+      position={[cx, 0, cz]}
       colliders={false}
     >
-      <TrimeshCollider args={[tile.mesh.vertices, tile.mesh.indices]} />
+      <TrimeshCollider args={[mesh.vertices, mesh.indices]} />
     </RigidBody>
   );
 };

@@ -1,36 +1,78 @@
 {
-  "name": "terrain",
-  "private": true,
-  "version": "0.0.0",
+  "name": "@ourizon/terrain",
+  "version": "0.1.0",
+  "description": "Infinite procedural terrain for react-three-fiber",
+  "keywords": [
+    "three",
+    "react-three-fiber",
+    "r3f",
+    "terrain",
+    "procedural",
+    "webgl"
+  ],
+  "license": "MIT",
+  "author": "ourizon",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lincolndbryant/terrain.git"
+  },
   "type": "module",
+  "files": [
+    "lib"
+  ],
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "default": "./lib/index.js"
+    },
+    "./rapier": {
+      "types": "./lib/rapier.d.ts",
+      "default": "./lib/rapier.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
     "prettier:write": "prettier --write",
-    "prepare": "husky"
+    "prepare": "husky",
+    "build:lib": "vite build -c vite.lib.config.ts && tsc -p tsconfig.lib.json",
+    "prepack": "npm run build:lib"
   },
-  "dependencies": {
-    "@react-three/drei": "^10.7.7",
-    "@react-three/fiber": "^9.6.1",
-    "@react-three/rapier": "^2.2.0",
-    "jotai": "^2.20.0",
-    "react": "^19.2.6",
-    "react-dom": "^19.2.6",
-    "react-router-dom": "^7.15.1",
-    "three": "^0.184.0"
+  "peerDependencies": {
+    "@react-three/fiber": "^9.0.0",
+    "@react-three/rapier": "^2.0.0",
+    "react": "^19.0.0",
+    "three": ">=0.156.0"
+  },
+  "peerDependenciesMeta": {
+    "@react-three/rapier": {
+      "optional": true
+    }
   },
   "lint-staged": {
     "src/**/*.{ts,tsx,js,jsx}": "prettier --write"
   },
   "devDependencies": {
-    "@types/react": "^18.3.1",
-    "@types/react-dom": "^18.3.1",
+    "@react-three/drei": "^10.7.7",
+    "@react-three/fiber": "^9.6.1",
+    "@react-three/rapier": "^2.2.0",
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
     "@types/three": "^0.184.0",
     "@vitejs/plugin-react": "^6.0.2",
     "husky": "^9.1.7",
+    "jotai": "^2.20.0",
     "lint-staged": "^16.4.0",
     "prettier": "^3.8.3",
+    "react": "^19.2.6",
+    "react-dom": "^19.2.6",
+    "react-router-dom": "^7.15.1",
+    "three": "^0.184.0",
     "three-stdlib": "^2.36.1",
     "typescript": "^6.0.3",
     "vite": "^8.0.14"

@@ -306,7 +306,7 @@ const TerrainView = ({ characterId, onCharacterChange }: TerrainViewProps) => {
               kickingRef={kickingRef}
               characterId={characterId}
             />
-            <TerrainCollider />
+            <TerrainCollider pads holes />
             <RigidBody type="fixed" position={[0, -200, 0]} colliders={false}>
               <CuboidCollider args={[1000, 1, 1000]} />
             </RigidBody>
@@ -314,7 +314,7 @@ const TerrainView = ({ characterId, onCharacterChange }: TerrainViewProps) => {
             <GolfHoles bodyRef={bodyRef} />
           </Physics>
         </Suspense>
-        <Terrain strategy={strategy} />
+        <Terrain strategy={strategy} pads holes />
         {debugPhysics && <PhysicsDebug />}
         <Coins bodyRef={bodyRef} />
       </Canvas>
