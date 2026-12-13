@@ -1,15 +1,20 @@
 import { useMemo, useRef, useEffect } from "react";
 import * as THREE from "three";
 import { useFrame, useThree } from "@react-three/fiber";
-import { RGB, HeightOverride, QuadColorOverride, OnTileCenter } from "./types";
+import {
+  RGB,
+  HeightOverride,
+  QuadColorOverride,
+  OnTileCenter,
+} from "./types.js";
 import {
   TERRAIN_TILE_SIZE,
   TERRAIN_SEGMENTS,
   TERRAIN_REGEN_DISTANCE,
   TERRAIN_SNAP_GRID,
-} from "./constants";
-import { sampleTerrainHeight } from "./terrainHeight";
-import { TerrainStrategy } from "./TerrainStrategy";
+} from "./constants.js";
+import { sampleTerrainHeight } from "./terrainHeight.js";
+import { TerrainStrategy } from "./TerrainStrategy.js";
 
 const VERT_COUNT = TERRAIN_SEGMENTS * TERRAIN_SEGMENTS * 6;
 

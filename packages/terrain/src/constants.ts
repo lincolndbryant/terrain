@@ -1,4 +1,4 @@
-import { Vec3 } from "./types";
+import { Vec3 } from "./types.js";
 
 export const KEYBOARD_MOVE_SPEED = 0.2;
 export const KEYBOARD_TURN_SPEED = 0.01;

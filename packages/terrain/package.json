@@ -1,19 +1,57 @@
 {
   "name": "@ourizon/terrain",
-  "private": true,
-  "version": "0.0.1",
+  "version": "0.1.0",
+  "description": "Infinite procedural terrain for react-three-fiber",
+  "keywords": [
+    "three",
+    "react-three-fiber",
+    "r3f",
+    "terrain",
+    "procedural",
+    "webgl"
+  ],
+  "license": "MIT",
+  "author": "ourizon",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lincolndbryant/terrain.git",
+    "directory": "packages/terrain"
+  },
   "type": "module",
+  "files": [
+    "dist"
+  ],
+  "sideEffects": false,
   "main": "./src/index.ts",
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
     "./physics": "./src/physics.ts"
   },
+  "publishConfig": {
+    "access": "public",
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "exports": {
+      ".": {
+        "types": "./dist/index.d.ts",
+        "default": "./dist/index.js"
+      },
+      "./physics": {
+        "types": "./dist/physics.d.ts",
+        "default": "./dist/physics.js"
+      }
+    }
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "prepack": "pnpm run build",
+    "prepublishOnly": "node -e \"if (!process.env.npm_config_user_agent?.startsWith('pnpm')) { console.error('Publish with pnpm publish'); process.exit(1); }\""
+  },
   "peerDependencies": {
-    "@react-three/drei": "^10.0.0",
     "@react-three/fiber": "^9.0.0",
     "@react-three/rapier": "^2.0.0",
-    "react": ">=18",
+    "react": "^19.0.0",
     "three": ">=0.160.0"
   },
   "peerDependenciesMeta": {
@@ -22,14 +60,12 @@
     }
   },
   "devDependencies": {
-    "@react-three/drei": "^10.7.7",
     "@react-three/fiber": "^9.6.1",
     "@react-three/rapier": "^2.2.0",
     "@types/react": "^18.3.1",
     "@types/three": "^0.184.0",
     "react": "^19.2.6",
     "three": "^0.184.0",
-    "three-stdlib": "^2.36.1",
     "typescript": "^6.0.3"
   }
 }

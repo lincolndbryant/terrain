@@ -1,4 +1,4 @@
-import { fractalNoise } from "./noise";
+import { fractalNoise } from "./noise.js";
 import {
   TERRAIN_HEIGHT_SCALE,
   TERRAIN_NOISE_FREQUENCY,
@@ -7,7 +7,7 @@ import {
   TERRAIN_NOISE_GAIN,
   TERRAIN_MOUNTAIN_FREQUENCY,
   TERRAIN_MOUNTAIN_SCALE,
-} from "./constants";
+} from "./constants.js";
 
 export const sampleBaseHeight = (worldX: number, worldZ: number): number =>
   fractalNoise(

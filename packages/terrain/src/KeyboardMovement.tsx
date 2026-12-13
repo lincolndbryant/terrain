@@ -1,13 +1,13 @@
 import { useRef, useEffect, RefObject } from "react";
 import { useFrame, useThree } from "@react-three/fiber";
 import * as THREE from "three";
-import { OrbitControls as OrbitControlsBase } from "three-stdlib";
-import { KEYBOARD_MOVE_SPEED, KEYBOARD_TURN_SPEED } from "./constants";
+import { KEYBOARD_MOVE_SPEED, KEYBOARD_TURN_SPEED } from "./constants.js";
 
-type OrbitControlsImpl = OrbitControlsBase;
+// Only the orbit target is needed, so any OrbitControls implementation fits.
+type Controls = { target: THREE.Vector3 };
 
 type Props = {
-  controlsRef: RefObject<OrbitControlsImpl | null>;
+  controlsRef: RefObject<Controls | null>;
 };
 
 const KeyboardMovement = ({ controlsRef }: Props): null => {
